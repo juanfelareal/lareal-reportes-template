@@ -1,0 +1,10 @@
+# Build temporal del script de scaffold (no commitear)
+build/
+
+# macOS
+.DS_Store
+
+# Editores
+.vscode/
+.idea/
+*.swp

@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="es" data-theme="papel" style="--svc: #44BF47">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Reporte · {{CLIENTE}} · {{MES_ANIO}} · LA REAL</title>
+  <meta name="description" content="Reporte de marketing de {{CLIENTE}} — {{MES_ANIO}}. Operado por LA REAL Marketing." />
+  <meta name="robots" content="noindex, nofollow" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/lr-brand.css" />
+
+  <style>
+    /* KPI strip */
+    .kpi-strip {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px;
+      background: var(--hairline); border: 1px solid var(--hairline);
+      border-radius: 4px; overflow: hidden;
+    }
+    .kpi { background: var(--bg); padding: 36px 28px; display: flex; flex-direction: column; gap: 8px; }
+    .kpi .label { font-family: var(--mono); font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: color-mix(in srgb, var(--ink) 55%, transparent); }
+    .kpi .value {
+      font-family: var(--display); font-weight: 700; letter-spacing: -.035em;
+      font-size: clamp(34px, 4.4vw, 60px); line-height: 1; color: var(--ink);
+    }
+    .kpi .value em { font-style: normal; color: var(--accent); }
+    .kpi .delta { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; color: color-mix(in srgb, var(--ink) 55%, transparent); }
+    .kpi .delta.up { color: var(--accent); }
+    .kpi .delta.down { color: #C24747; }
+    @media (max-width: 880px) { .kpi-strip { grid-template-columns: repeat(2, 1fr); } }
+
+    /* Highlight callout */
+    .callout {
+      padding: 40px 44px; border-radius: 4px;
+      background: color-mix(in srgb, var(--accent) 8%, var(--bg));
+      border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+      display: grid; grid-template-columns: 1.4fr 1fr; gap: 48px; align-items: center;
+      position: relative;
+    }
+    .callout::before {
+      content: ''; position: absolute; top: -1px; left: 32px; right: 32px; height: 2px;
+      background: var(--accent);
+    }
+    .callout .label { font-family: var(--mono); font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--accent); margin-bottom: 12px; }
+    .callout h3 {
+      font-family: var(--display); font-weight: 700; letter-spacing: -.025em;
+      font-size: clamp(28px, 3vw, 42px); line-height: 1.1; margin: 0;
+    }
+    .callout h3 em { font-style: normal; color: var(--accent); }
+    .callout p {
+      font-family: var(--body); font-size: 15px; line-height: 1.55;
+      color: color-mix(in srgb, var(--ink) 75%, transparent); margin: 14px 0 0;
+    }
+    .callout .figure { text-align: right; }
+    .callout .figure .big {
+      font-family: var(--display); font-weight: 700; letter-spacing: -.035em;
+      font-size: clamp(60px, 8vw, 112px); line-height: 1; color: var(--accent);
+    }
+    .callout .figure .sub { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: color-mix(in srgb, var(--ink) 60%, transparent); margin-top: 8px; }
+    @media (max-width: 880px) {
+      .callout { grid-template-columns: 1fr; gap: 24px; padding: 32px 28px; }
+      .callout .figure { text-align: left; }
+      .callout .figure .big { font-size: 72px; }
+    }
+
+    /* Channel cards */
+    .channels { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .channel {
+      padding: 40px 36px; border-radius: 4px;
+      background: var(--bg); border: 1px solid var(--hairline);
+      display: flex; flex-direction: column;
+    }
+    .channel.muted { opacity: .7; }
+    .channel-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 22px; border-bottom: 1px solid var(--hairline); margin-bottom: 28px; }
+    .channel-head .name { font-family: var(--mono); font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--svc, var(--accent)); display: flex; align-items: center; gap: 10px; }
+    .channel-head .name::before { content: ''; display: inline-block; width: 18px; height: 1px; background: currentColor; }
+    .channel-tag { font-family: var(--mono); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: color-mix(in srgb, var(--ink) 45%, transparent); padding: 4px 10px; border: 1px solid var(--hairline); border-radius: 3px; }
+    .channel-metric { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+    .channel-metric .amount { font-family: var(--display); font-weight: 700; letter-spacing: -.035em; line-height: 1; font-size: clamp(48px, 5.5vw, 68px); color: var(--ink); }
+    .channel-metric .amount em { font-style: normal; color: var(--svc, var(--accent)); }
+    .channel-metric .amount.dim { color: color-mix(in srgb, var(--ink) 35%, transparent); }
+    .channel-metric .unit { font-family: var(--body); font-size: 14px; color: color-mix(in srgb, var(--ink) 70%, transparent); }
+    .channel-metric .delta { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; color: color-mix(in srgb, var(--ink) 55%, transparent); }
+    .channel-metric .delta.up { color: var(--svc, var(--accent)); }
+    .channel-metric .delta.down { color: #C24747; }
+    .channel .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding: 18px 0; border-block: 1px solid var(--hairline); margin: 0; }
+    .channel .stats > div { display: flex; flex-direction: column; gap: 6px; }
+    .channel .stats dt { font-family: var(--mono); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: color-mix(in srgb, var(--ink) 50%, transparent); }
+    .channel .stats dd { font-family: var(--display); font-weight: 700; letter-spacing: -.025em; font-size: 22px; margin: 0; color: var(--ink); }
+    .channel-note { font-family: var(--body); font-size: 14px; line-height: 1.55; color: color-mix(in srgb, var(--ink) 70%, transparent); margin: 22px 0 0; }
+    @media (max-width: 880px) { .channels { grid-template-columns: 1fr; } .channel { padding: 28px 24px; } .channel-metric .amount { font-size: 44px; } }
+
+    /* Top products ranking */
+    .ranking { list-style: none; padding: 0; margin: 0; }
+    .rank-row {
+      display: grid;
+      grid-template-columns: 44px minmax(180px, 1.8fr) 90px 100px 130px minmax(120px, 1fr) 60px;
+      align-items: center;
+      gap: 22px;
+      padding: 22px 0;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .rank-row:first-child { border-top: 1px solid var(--hairline); }
+    .rank { font-family: var(--mono); font-size: 13px; letter-spacing: .16em; color: var(--svc, var(--accent)); font-weight: 700; }
+    .rank-name { font-family: var(--display); font-weight: 600; letter-spacing: -.015em; font-size: 18px; color: var(--ink); line-height: 1.25; }
+    .rank-units { font-family: var(--mono); font-size: 13px; letter-spacing: .04em; color: color-mix(in srgb, var(--ink) 60%, transparent); }
+    .rank-orders { font-family: var(--mono); font-size: 12px; letter-spacing: .04em; color: color-mix(in srgb, var(--ink) 50%, transparent); }
+    .rank-revenue { font-family: var(--display); font-weight: 700; letter-spacing: -.025em; font-size: 22px; color: var(--ink); white-space: nowrap; }
+    .rank-revenue em { font-style: normal; color: var(--svc, var(--accent)); }
+    .rank-bar { height: 6px; background: color-mix(in srgb, var(--ink) 8%, transparent); border-radius: 3px; overflow: hidden; }
+    .rank-bar-fill { display: block; height: 100%; width: var(--p, 0%); background: var(--svc, var(--accent)); border-radius: 3px; transition: width .6s cubic-bezier(.22,.61,.36,1); }
+    .rank-pct { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; color: color-mix(in srgb, var(--ink) 55%, transparent); text-align: right; white-space: nowrap; }
+    @media (max-width: 880px) {
+      .rank-row {
+        grid-template-columns: 36px 1fr auto;
+        grid-template-areas:
+          "rank name    revenue"
+          ".    units   pct"
+          ".    orders  pct"
+          "bar  bar     bar";
+        gap: 4px 14px; padding: 22px 0;
+      }
+      .rank { grid-area: rank; align-self: start; padding-top: 4px; }
+      .rank-name { grid-area: name; font-size: 16px; }
+      .rank-units { grid-area: units; font-size: 12px; }
+      .rank-orders { grid-area: orders; font-size: 11px; }
+      .rank-revenue { grid-area: revenue; font-size: 20px; text-align: right; align-self: start; }
+      .rank-bar { grid-area: bar; margin-top: 10px; }
+      .rank-pct { grid-area: pct; text-align: right; align-self: start; }
+    }
+
+    /* Campaign table */
+    .camp-table { width: 100%; border-collapse: collapse; }
+    .camp-table th, .camp-table td { text-align: left; padding: 18px 14px; border-bottom: 1px solid var(--hairline); }
+    .camp-table th { font-family: var(--mono); font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: color-mix(in srgb, var(--ink) 50%, transparent); font-weight: 700; }
+    .camp-table td { font-family: var(--body); font-size: 14px; color: color-mix(in srgb, var(--ink) 85%, transparent); }
+    .camp-table .name { font-family: var(--display); font-weight: 600; letter-spacing: -.01em; font-size: 15px; color: var(--ink); }
+    .camp-table .pct { font-family: var(--mono); font-size: 11px; color: color-mix(in srgb, var(--ink) 50%, transparent); margin-top: 4px; display: block; }
+    .camp-table .num { font-family: var(--mono); font-size: 13px; letter-spacing: .02em; text-align: right; white-space: nowrap; }
+    .camp-table .roas { font-family: var(--display); font-weight: 700; font-size: 16px; text-align: right; }
+    .camp-table .roas.good { color: var(--accent); }
+    .camp-table .roas.bad { color: #C24747; }
+    .camp-table .roas.zero { color: color-mix(in srgb, var(--ink) 30%, transparent); }
+    .badge {
+      display: inline-block; padding: 3px 8px; border-radius: 3px;
+      font-family: var(--mono); font-size: 9px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700;
+    }
+    .badge.active { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+    .badge.paused { background: color-mix(in srgb, var(--ink) 8%, transparent); color: color-mix(in srgb, var(--ink) 55%, transparent); }
+    .camp-table-wrap { overflow-x: auto; }
+    @media (max-width: 880px) {
+      .camp-table-wrap { margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); }
+      .camp-table { min-width: 700px; }
+    }
+
+    /* Atribución / contexto callout */
+    .atrib-note {
+      padding: 28px 32px; border-left: 3px solid var(--accent); background: color-mix(in srgb, var(--ink) 3%, transparent);
+      margin-top: 32px;
+    }
+    .atrib-note .label { font-family: var(--mono); font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+    .atrib-note p { font-family: var(--body); font-size: 14px; line-height: 1.6; color: color-mix(in srgb, var(--ink) 80%, transparent); margin: 0; }
+
+    /* Insights */
+    .insight { padding: 32px 36px; border-radius: 4px; background: var(--bg); border: 1px solid var(--hairline); }
+    .insight .tag { font-family: var(--mono); font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); margin-bottom: 14px; }
+    .insight h3 { font-family: var(--display); font-weight: 600; letter-spacing: -.02em; font-size: 22px; margin: 0 0 10px; }
+    .insight p { font-family: var(--body); font-size: 15px; line-height: 1.6; color: color-mix(in srgb, var(--ink) 75%, transparent); margin: 0; }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================
+       NAV
+       Editar solo: nombre del cliente y mes
+       ============================================================ -->
+  <nav class="nav">
+    <div class="wrap nav-inner">
+      <span class="logo">
+        <span class="iso" aria-hidden="true"></span>
+        LA REAL<span class="dot">.</span>
+      </span>
+      <div class="mono">Reporte · {{CLIENTE}} · {{MES_ANIO}}</div>
+    </div>
+  </nav>
+
+  <!-- ============================================================
+       HERO
+       Editar: lead (resumen ejecutivo del mes en 2 frases) + 3 pills
+       ============================================================ -->
+  <section class="hero wrap">
+    <div class="hero-top">
+      <span class="dot"></span>
+      Reporte de marketing · {{PERIODO_INICIO}} — {{PERIODO_FIN}}
+    </div>
+    <h1>Resumen ejecutivo <em>del período.</em></h1>
+    <div class="hero-row">
+      <p class="hero-lead">
+        {{HERO_LEAD}}
+      </p>
+      <div class="hero-meta">
+        <span class="pill"><span class="dot"></span> {{HERO_PILL_1}}</span>
+        <span class="pill"><span class="dot"></span> {{HERO_PILL_2}}</span>
+        <span class="pill"><span class="dot"></span> {{HERO_PILL_3}}</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       01 / MÉTRICAS COMBINADAS
+       4 KPIs principales. Si hay comparativo vs mes anterior, usar .delta up/down
+       Si NO hay comparativo, omitir el div.delta o ponerlo neutro.
+       ============================================================ -->
+  <section class="section wrap">
+    <div class="section-head">
+      <div class="lead-col">
+        <div class="mono accent">· 01 / Métricas combinadas</div>
+        <h2>Resumen <em>de período.</em></h2>
+      </div>
+      <div class="sub">{{SUB_01}}</div>
+    </div>
+    <div class="kpi-strip">
+      <div class="kpi">
+        <div class="label">Venta confirmada</div>
+        <div class="value"><em>{{VENTA_TOTAL}}</em></div>
+        <div class="delta up">{{VENTA_DELTA}}</div>
+      </div>
+      <div class="kpi">
+        <div class="label">ROAS real</div>
+        <div class="value">{{ROAS_REAL}}<em>x</em></div>
+        <div class="delta up">{{ROAS_DELTA}}</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Margen post-ads</div>
+        <div class="value"><em>{{MARGEN}}</em></div>
+        <div class="delta up">{{MARGEN_DELTA}}</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Costo por pedido</div>
+        <div class="value">{{COSTO_PEDIDO}}</div>
+        <div class="delta up">{{COSTO_PEDIDO_DELTA}}</div>
+      </div>
+    </div>
+
+    <!-- OPCIONAL: nota de contexto operativo del mes (ej. foco temático, ajuste de cifras, contra-entrega) -->
+    <!-- Borrar este bloque si no aplica -->
+    <aside class="atrib-note" style="margin-top: 32px">
+      <div class="label">{{NOTA_LABEL}}</div>
+      <p>{{NOTA_TEXTO}}</p>
+    </aside>
+  </section>
+
+  <!-- ============================================================
+       02 / FOCO DEL MES (callout)
+       Solo si hubo un foco temático destacable (Día de la Madre, lanzamiento, rediseño web, etc.)
+       Si no aplica, BORRAR esta sección entera.
+       ============================================================ -->
+  <section class="section wrap">
+    <div class="section-head">
+      <div class="lead-col">
+        <div class="mono accent">· 02 / {{FOCO_TAG}}</div>
+        <h2>{{FOCO_TITULO_PRE}} <em>{{FOCO_TITULO_EM}}</em></h2>
+      </div>
+      <div class="sub">{{FOCO_SUB}}</div>
+    </div>
+
+    <div class="callout">
+      <div>
+        <div class="label">{{CALLOUT_LABEL}}</div>
+        <h3>{{CALLOUT_H3_PRE}} <em>{{CALLOUT_H3_EM}}</em>{{CALLOUT_H3_POS}}</h3>
+        <p>{{CALLOUT_P}}</p>
+      </div>
+      <div class="figure">
+        <div class="big">{{CALLOUT_FIGURA}}</div>
+        <div class="sub">{{CALLOUT_FIGURA_SUB}}</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       03 / RESULTADOS POR CANAL
+       Dos tarjetas lado a lado: email + pauta.
+       Si el cliente NO tiene email activo: cambiar la primera tarjeta a .muted
+         y poner "Sin campañas registradas" como amount.dim
+       ============================================================ -->
+  <section class="section wrap">
+    <div class="section-head">
+      <div class="lead-col">
+        <div class="mono accent">· 03 / Resultados por canal</div>
+        <h2>Email <em>y pauta digital.</em></h2>
+      </div>
+      <div class="sub">{{SUB_03}}</div>
+    </div>
+
+    <div class="channels">
+
+      <!-- EMAIL — variante activa -->
+      <article class="channel">
+        <header class="channel-head">
+          <span class="name">Email marketing</span>
+          <span class="channel-tag">Owned</span>
+        </header>
+        <div class="channel-metric">
+          <span class="amount"><em>{{EMAIL_VENTAS}}</em></span>
+          <span class="unit">Ventas atribuidas · {{EMAIL_PEDIDOS}} pedidos clasificados</span>
+          <span class="delta">{{EMAIL_CAMPANIAS}} campañas · {{EMAIL_ENVIOS}} correos enviados</span>
+        </div>
+        <dl class="stats">
+          <div><dt>Apertura</dt><dd>{{EMAIL_APERTURA}}</dd></div>
+          <div><dt>Clics</dt><dd>{{EMAIL_CLICS}}</dd></div>
+          <div><dt>Pedidos</dt><dd>{{EMAIL_PEDIDOS}}</dd></div>
+        </dl>
+        <p class="channel-note">{{EMAIL_NOTA}}</p>
+      </article>
+
+      <!-- EMAIL — variante inactiva (DESCOMENTAR si el cliente NO tiene email activo)
+      <article class="channel muted">
+        <header class="channel-head">
+          <span class="name">Email marketing</span>
+          <span class="channel-tag">Owned</span>
+        </header>
+        <div class="channel-metric">
+          <span class="amount dim">—</span>
+          <span class="unit">Sin campañas registradas en {{MES}}</span>
+          <span class="delta">Período anterior: sin actividad</span>
+        </div>
+        <p class="channel-note">El canal de email permanece inactivo. Está identificado como prioridad operativa para {{MES_SIGUIENTE}} (ver sección 08).</p>
+      </article>
+      -->
+
+      <!-- PAUTA -->
+      <article class="channel">
+        <header class="channel-head">
+          <span class="name">Pauta digital · Facebook Ads</span>
+          <span class="channel-tag">Paid</span>
+        </header>
+        <div class="channel-metric">
+          <span class="amount">{{ROAS_FB}}<em>x</em></span>
+          <span class="unit">ROAS reportado por Facebook (atribución de plataforma)</span>
+          <span class="delta">Inversión: {{INVERSION_PAUTA}} · {{FB_CONVERSIONES}} conversiones</span>
+        </div>
+        <dl class="stats">
+          <div><dt>Conversiones</dt><dd>{{FB_CONVERSIONES}}</dd></div>
+          <div><dt>CTR</dt><dd>{{FB_CTR}}</dd></div>
+          <div><dt>Costo / compra</dt><dd>{{FB_COSTO_COMPRA}}</dd></div>
+        </dl>
+        <p class="channel-note">{{PAUTA_NOTA}}</p>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ============================================================
+       04 / DETALLE POR CAMPAÑA
+       Una fila por campaña. Ordenar por inversión descendente.
+       Clases ROAS: .good (verde, >2x), .bad (rojo, 1-2x), .zero (gris, 0x)
+       Badges: .active o .paused
+       ============================================================ -->
+  <section class="section wrap">
+    <div class="section-head">
+      <div class="lead-col">
+        <div class="mono accent">· 04 / Detalle por campaña</div>
+        <h2>Desempeño <em>de cada campaña.</em></h2>
+      </div>
+      <div class="sub">{{SUB_04}}</div>
+    </div>
+
+    <div class="camp-table-wrap">
+      <table class="camp-table">
+        <thead>
+          <tr>
+            <th style="width: 38%">Campaña</th>
+            <th>Estado</th>
+            <th class="num">Inversión</th>
+            <th class="num">Conv.</th>
+            <th class="num">Revenue</th>
+            <th class="num">ROAS</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Repetir fila por cada campaña -->
+          <tr>
+            <td><div class="name">{{CAMP_1_NOMBRE}}</div><span class="pct">{{CAMP_1_OBJETIVO}} · {{CAMP_1_PCT_SPEND}} del spend</span></td>
+            <td><span class="badge active">Activa</span></td>
+            <td class="num">{{CAMP_1_INVERSION}}</td>
+            <td class="num">{{CAMP_1_CONV}}</td>
+            <td class="num">{{CAMP_1_REVENUE}}</td>
+            <td class="roas good">{{CAMP_1_ROAS}}x</td>
+          </tr>
+          <!-- ... más filas según campañas reales del cliente ... -->
+        </tbody>
+      </table>
+    </div>
+
+    <aside class="atrib-note">
+      <div class="label">Nota sobre atribución</div>
+      <p>Las cifras de revenue y ROAS por campaña corresponden a la atribución de Facebook Ads, que tiende a sub-reportar conversiones respecto a la venta real registrada en Shopify. Por eso el ROAS combinado (sección 01) puede diferir del ROAS reportado por Facebook (sección 03). La diferencia refleja ventas generadas en el período que la plataforma no logra atribuir directamente a sus campañas.</p>
+    </aside>
+  </section>
+
+  <!-- ============================================================
+       05 / DETALLE SHOPIFY
+       4 KPIs de transacciones del mes
+       ============================================================ -->
+  <section class="section wrap">
+    <div class="section-head">
+      <div class="lead-col">
+        <div class="mono accent">· 05 / Detalle Shopify</div>
+        <h2>Transacciones <em>del período.</em></h2>
+      </div>
+      <div class="sub">{{SUB_05}}</div>
+    </div>
+    <div class="kpi-strip">
+      <div class="kpi">
+        <div class="label">Pedidos</div>
+        <div class="value">{{PEDIDOS}}</div>
+        <div class="delta up">{{PEDIDOS_DELTA}}</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Ticket promedio</div>
+        <div class="value">{{TICKET}}</div>
+        <div class="delta up">{{TICKET_DELTA}}</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Clientes</div>
+        <div class="value">{{CLIENTES}}</div>
+        <div class="delta up">{{CLIENTES_DELTA}}</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Descuentos</div>
+        <div class="value">{{DESCUENTOS}}</div>
+        <div class="delta">{{DESCUENTOS_PCT}} sobre venta</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       06 / TOP 5 PRODUCTOS
+       Ranking por revenue. La barra usa --p: % relativo al líder.
+       El rank-pct es el % sobre el revenue TOTAL del mes.
+       ============================================================ -->
+  <section class="section wrap">
+    <div class="section-head">
+      <div class="lead-col">
+        <div class="mono accent">· 06 / Top 5 productos</div>
+        <h2>Productos <em>con mayor revenue.</em></h2>
+      </div>
+      <div class="sub">{{SUB_06}}</div>
+    </div>
+
+    <ol class="ranking">
+      <li class="rank-row">
+        <span class="rank">01</span>
+        <span class="rank-name">{{PROD_1_NOMBRE}}</span>
+        <span class="rank-units">{{PROD_1_UNIDADES}} uds</span>
+        <span class="rank-orders">{{PROD_1_PEDIDOS}} pedidos</span>
+        <span class="rank-revenue"><em>{{PROD_1_REVENUE}}</em></span>
+        <span class="rank-bar"><span class="rank-bar-fill" style="--p: 100%"></span></span>
+        <span class="rank-pct">{{PROD_1_PCT}} del mes</span>
+      </li>
+      <!-- ... 4 filas más, con --p: ratio vs líder ... -->
+    </ol>
+  </section>
+
+  <!-- ============================================================
+       07 / HALLAZGOS
+       4 tarjetas: Hallazgo / Hallazgo / Punto de atención / Decisión operativa
+       Tono reportorial — sin lenguaje persuasivo. Ver docs/04-TONO.md
+       ============================================================ -->
+  <section class="section wrap">
+    <div class="section-head">
+      <div class="lead-col">
+        <div class="mono accent">· 07 / Análisis</div>
+        <h2>Hallazgos <em>del período.</em></h2>
+      </div>
+      <div class="sub">Observaciones derivadas de los datos del mes, agrupadas por tipo: hallazgos positivos, puntos de atención y decisiones operativas.</div>
+    </div>
+
+    <div class="pillars">
+      <div class="insight">
+        <div class="tag">Hallazgo</div>
+        <h3>{{HALLAZGO_1_TITULO}}</h3>
+        <p>{{HALLAZGO_1_TEXTO}}</p>
+      </div>
+      <div class="insight">
+        <div class="tag">Hallazgo</div>
+        <h3>{{HALLAZGO_2_TITULO}}</h3>
+        <p>{{HALLAZGO_2_TEXTO}}</p>
+      </div>
+      <div class="insight">
+        <div class="tag">Punto de atención</div>
+        <h3>{{HALLAZGO_3_TITULO}}</h3>
+        <p>{{HALLAZGO_3_TEXTO}}</p>
+      </div>
+      <div class="insight">
+        <div class="tag">Decisión operativa</div>
+        <h3>{{HALLAZGO_4_TITULO}}</h3>
+        <p>{{HALLAZGO_4_TEXTO}}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       08 / PRIORIDADES PRÓXIMO MES
+       3-4 prioridades con métrica de seguimiento.
+       Tono reportorial — sin verbos persuasivos.
+       ============================================================ -->
+  <section class="section wrap">
+    <div class="section-head">
+      <div class="lead-col">
+        <div class="mono accent">· 08 / Prioridades {{MES_SIGUIENTE}}</div>
+        <h2>Plan de trabajo <em>para el próximo período.</em></h2>
+      </div>
+      <div class="sub">Iniciativas previstas para {{MES_SIGUIENTE}}, con su métrica de seguimiento. La ejecución se reportará en el cierre del próximo mes.</div>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <span class="n">01 / Prioridad</span>
+        <span class="dur">{{PRIORIDAD_1_TIMING}}</span>
+        <h4>{{PRIORIDAD_1_TITULO}}</h4>
+        <p>{{PRIORIDAD_1_TEXTO}}</p>
+      </div>
+      <div class="step">
+        <span class="n">02 / Prioridad</span>
+        <span class="dur">{{PRIORIDAD_2_TIMING}}</span>
+        <h4>{{PRIORIDAD_2_TITULO}}</h4>
+        <p>{{PRIORIDAD_2_TEXTO}}</p>
+      </div>
+      <div class="step">
+        <span class="n">03 / Prioridad</span>
+        <span class="dur">{{PRIORIDAD_3_TIMING}}</span>
+        <h4>{{PRIORIDAD_3_TITULO}}</h4>
+        <p>{{PRIORIDAD_3_TEXTO}}</p>
+      </div>
+      <!-- Cuarta prioridad opcional — borrar si solo hay 3 -->
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FOOTER
+       ============================================================ -->
+  <footer class="foot">
+    <div class="wrap foot-inner">
+      <span class="logo" style="font-size:18px"><span class="iso"></span> LA REAL<span class="dot">.</span></span>
+      <div class="foot-meta">
+        <a href="mailto:hola@lareal.co">hola@lareal.co</a>
+        <span>Reporte emitido · {{FECHA_EMISION}}</span>
+        <span>Confidencial · {{CLIENTE}} {{CLIENTE_LEGAL_PARENTESIS}}</span>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
